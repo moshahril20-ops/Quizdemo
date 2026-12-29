@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shah Quiz — Gen Z Survival</title>
+<style>
+:root{--bg:#080b1b;--panel:#111833;--panel2:#182348;--purple:#8b35ff;--cyan:#29d8ff;--gold:#ffd34e;--text:#f6f7ff;--muted:#b7c0e5;--green:#25df8b;--red:#ff5576}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at top,#25205e 0,#080b1b 55%);color:var(--text)}
+header{padding:24px 16px 18px;text-align:center;background:linear-gradient(120deg,#24106c,#11245b,#451071);border-bottom:2px solid #8b35ff}
+.logo{font-size:clamp(28px,6vw,48px);font-weight:1000;letter-spacing:1px;text-shadow:0 0 18px #9d51ff}.logo span{color:var(--gold)}header p{margin:6px 0 0;color:#d7dfff}
+.wrap{max-width:1100px;margin:auto;padding:16px;display:grid;gap:14px}
+.panel{background:linear-gradient(145deg,rgba(24,35,72,.96),rgba(13,19,43,.96));border:1px solid #5145a6;border-radius:18px;padding:16px;box-shadow:0 0 20px #351d7440}
+h2,h3{margin:0 0 12px}h2{font-size:20px}.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+input,button{font:inherit;border-radius:11px;padding:12px;border:1px solid #5145a6}
+input{background:#080d22;color:white;min-width:180px}
+button{cursor:pointer;background:linear-gradient(100deg,#7c20ff,#b52eff);color:white;font-weight:800;border:0;box-shadow:0 5px 15px #6b20c444}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#202c55;border:1px solid #5365a8}button.gold{background:linear-gradient(100deg,#b97900,#ffcf45);color:#171126}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:12px;border-radius:12px;background:#0a1129;border:1px solid #364779;text-align:center}.stat b{display:block;font-size:22px;color:var(--gold)}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.cat{min-height:110px;text-align:left;background:linear-gradient(145deg,#20336d,#40116b);border:1px solid #6654cf;padding:14px}.cat .emoji{font-size:27px;display:block}.cat small{display:block;color:#d2d9ff;font-weight:500;margin-top:5px}
+.game{display:none}.game.active{display:block}.progress{height:8px;background:#080d22;border-radius:20px;overflow:hidden;margin:10px 0}.progress div{height:100%;background:linear-gradient(90deg,#25df8b,#29d8ff);width:0}
+.question{font-size:clamp(19px,3vw,25px);font-weight:850;margin:18px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{background:#202c55;text-align:left;border:1px solid #5365a8}.answer.correct{background:#0b6747}.answer.wrong{background:#76223b}
+.notice{padding:12px;border-radius:12px;background:#0a1129;color:var(--muted);margin-top:12px}.win{border:1px solid #ffce42;background:linear-gradient(135deg,#33205c,#15234b);text-align:center}.win h2{color:var(--gold);font-size:28px}.idcode{font-size:24px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+footer{text-align:center;padding:20px;color:#aeb9e8;font-size:12px}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.answers{grid-template-columns:1fr}.row>*{min-width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">👑 SHAH <span>QUIZ</span></div>
+  <p>PLAY • THINK • WIN — Cabaran minda untuk Gen Z!</p>
+  <p>🎮 Gaming · 🧠 Logik · 🌏 Sabah · 🕵️ Misteri · ⚡ Survival</p>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <h2>🔐 Pengesahan Player ID</h2>
+    <p class="muted">Demo HTML: masukkan ID contoh seperti PL48291. Pengesahan sebenar perlu disambungkan ke Firebase/backend.</p>
+    <div class="row"><input id="playerId" placeholder="Contoh: PL48291" maxlength="20"><button id="verifyBtn">Sahkan ID</button></div>
+    <div id="verifyMsg" class="notice">Status: belum disahkan</div>
+  </section>
+  <section class="panel">
+    <h2>⚡ Status Pemain</h2>
+    <div class="stats">
+      <div class="stat">❤️ HP Semasa<b id="hp">100 / 100</b></div>
+      <div class="stat">🪪 Player ID<b id="pidStat">—</b></div>
+      <div class="stat">🏆 Kategori dimainkan<b id="played">0</b></div>
+    </div>
+    <p class="muted">Demo HP: maksimum 100, kos 20 HP untuk mula kategori, pemulihan 5 HP/minit (dikira dalam tab ini sahaja).</p>
+  </section>
+  <section class="panel" id="categoryPanel">
+    <h2>🏅 Pilih Kategori Kuiz</h2>
+    <div class="categories" id="categories"></div>
+  </section>
+  <section class="panel game" id="gamePanel">
+    <div class="row"><h2 id="catTitle">Kuiz</h2><div style="text-align:right">⏳ <b id="timer">20</b> saat</div></div>
+    <div class="row"><div>❤️ HP: <b id="gameHp">100</b></div><div style="text-align:right">Soalan <b id="qNum">1/5</b></div></div>
+    <div class="progress"><div id="progress"></div></div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="notice" id="feedback">Pilih jawapan sebelum masa tamat.</div>
+    <div class="row" style="margin-top:12px"><button class="secondary" id="quitBtn">Keluar kuiz</button><button id="nextBtn" disabled>Soalan seterusnya →</button></div>
+  </section>
+  <section class="panel win" id="resultPanel" style="display:none">
+    <h2 id="resultTitle">Kuiz selesai!</h2><p id="resultText"></p>
+    <div id="winDetails" style="display:none"><p>🎁 Hadiah demo: <b>RM10</b></p><p>Player ID: <b id="winPlayer"></b></p><p>Win ID:</p><div class="idcode" id="winId"></div><p class="muted">Screenshot keputusan dan hantar Player ID + Win ID kepada admin WhatsApp untuk pengesahan.</p><button class="gold" id="claimBtn">📲 Hantar tuntutan kepada Admin</button></div>
+    <button class="secondary" id="backBtn">Kembali ke kategori</button>
+  </section>
+  <section class="panel">
+    <h2>🕵️ Misteri & Fakta Pelik — contoh</h2>
+    <p>• Haiwan manakah mempunyai tiga jantung? <b>Sotong kurita</b></p>
+    <p>• Planet manakah berputar sangat perlahan sehingga satu hari lebih panjang daripada setahunnya? <b>Zuhrah</b></p>
+    <p>• Apakah yang boleh dipecahkan tanpa disentuh? <b>Janji</b> (teka-teki)</p>
+    <p class="muted">Soalan dalam demo ini hanyalah sampel. Tambah dan semak fakta sebelum digunakan dalam game sebenar.</p>
+  </section>
+</main>
+<footer>Shah Quiz • Demo HTML sahaja. Player ID, HP dan keputusan belum disimpan secara online. Hadiah hanya selepas pengesahan admin dan tertakluk pada peraturan yang berkenaan.</footer>
+<script>
+const categories=[
+ {name:"Gaming & Esports",emoji:"🎮",qs:[
+  ["Dalam MLBB, apakah objektif utama untuk menang?",["Hapus semua minion","Musnahkan base lawan","Kumpul gold paling banyak","Dapat MVP"],1],
+  ["Roblox ialah platform untuk…",["Main dan cipta pengalaman/game","Edit video sahaja","Beli telefon","Streaming muzik"],0],
+  ["Dalam Minecraft, bahan asas untuk membuat crafting table ialah…",["Batu","Kayu diproses","Iron ingot","Kaca"],1],
+  ["Apakah maksud FPS dalam game?",["First Player Skill","Frames Per Second","Fast Play System","Final Power Score"],1],
+  ["Dalam game team, komunikasi biasanya membantu…",["Koordinasi strategi","Kurangkan map","Tambah ping","Matikan skill"],0]]},
+ {name:"Internet & Meme Culture",emoji:"📱",qs:[
+  ["Apakah maksud 'DM' di media sosial?",["Direct Message","Daily Meme","Data Mode","Display Menu"],0],
+  ["'POV' biasanya bermaksud…",["Point of View","Power Online Video","Play On Voice","Proof of Value"],0],
+  ["Emoji 😂 paling biasa menunjukkan…",["Sedih","Ketawa","Marah","Mengantuk"],1],
+  ["Apakah maksud 'viral' dalam konteks internet?",["Kandungan tersebar luas","Kandungan dipadam","Akaun private","Video tanpa audio"],0],
+  ["'AFK' dalam game bermaksud…",["Away From Keyboard","All For Kill","Aim Fast Knock","Auto Frame Key"],0]]},
+ {name:"IQ & Logik",emoji:"🧠",qs:[
+  ["2, 4, 8, 16, nombor seterusnya?",["18","24","32","30"],2],
+  ["Jika 5 mesin buat 5 barang dalam 5 minit, 100 mesin buat 100 barang dalam…",["5 minit","20 minit","100 minit","1 minit"],0],
+  ["Mana lebih berat: 1 kg kapas atau 1 kg besi?",["Kapas","Besi","Sama berat","Bergantung suhu"],2],
+  ["Semua Bloops ialah Razzies. Semua Razzies ialah Lazzies. Bloops ialah…",["Lazzies","Bukan Lazzies","Tidak diketahui","Razzies sahaja"],0],
+  ["Jam menunjukkan 3:15. Sudut kecil antara jarum lebih kurang…",["0°","7.5°","15°","90°"],1]]},
+ {name:"Pop Culture & Muzik",emoji:"🎵",qs:[
+  ["Anime berasal dan berkembang popular dari negara…",["Korea","Jepun","Thailand","India"],1],
+  ["Apakah nama format video pendek popular di TikTok?",["Short-form video","Podcast sahaja","Blog teks","E-book"],0],
+  ["Oscar ialah anugerah terkenal dalam industri…",["Filem","Sukan","Masakan","Teknologi"],0],
+  ["K-pop merujuk kepada muzik popular dari…",["Korea Selatan","Jepun","China","Vietnam"],0],
+  ["Soundtrack ialah…",["Muzik/lagu untuk filem atau media","Poster filem","Senarai pelakon","Kamera"],0]]},
+ {name:"Malaysia & Sabah",emoji:"🇲🇾",qs:[
+  ["Ibu negeri Sabah ialah…",["Sandakan","Tawau","Kota Kinabalu","Keningau"],2],
+  ["Gunung Kinabalu terletak di negeri…",["Sarawak","Sabah","Perlis","Johor"],1],
+  ["Malaysia mempunyai berapa wilayah persekutuan?",["1","2","3","4"],2],
+  ["Apakah nama mata wang Malaysia?",["Rupiah","Baht","Ringgit","Peso"],2],
+  ["Pulau Sipadan terkenal dengan aktiviti…",["Menyelam","Ski","Gurun","Mendaki salji"],0]]},
+ {name:"Sains & Teknologi",emoji:"🔬",qs:[
+  ["Planet yang dikenali sebagai Planet Merah ialah…",["Venus","Marikh","Jupiter","Merkuri"],1],
+  ["Air mempunyai formula kimia…",["CO2","H2O","O2","NaCl"],1],
+  ["Organ yang mengepam darah manusia ialah…",["Paru-paru","Hati","Jantung","Buah pinggang"],2],
+  ["AI ialah singkatan bagi…",["Artificial Intelligence","Automatic Internet","Advanced Input","Applied Imaging"],0],
+  ["Cahaya matahari mengambil kira-kira berapa minit untuk sampai ke Bumi?",["8 minit","1 saat","1 jam","24 jam"],0]]},
+ {name:"Misteri & Fakta Pelik",emoji:"🕵️",qs:[
+  ["Haiwan manakah mempunyai tiga jantung?",["Ikan paus","Sotong kurita","Jerung","Penyu"],1],
+  ["Planet manakah mempunyai hari yang lebih panjang daripada setahunnya?",["Marikh","Zuhal","Zuhrah","Uranus"],2],
+  ["Apakah yang boleh pecah tanpa disentuh? (teka-teki)",["Batu","Janji","Kaca","Awan"],1],
+  ["Apakah deria yang paling membantu kelawar mengesan objek dalam gelap?",["Ekolokasi","Penglihatan warna","Rasa","Sentuhan kaki"],0],
+  ["Fakta: gurita mempunyai…",["Dua jantung","Tiga jantung","Empat jantung","Satu jantung"],1]]},
+ {name:"Survival Quiz",emoji:"🏆",qs:[
+  ["Jika timer tinggal 2 saat, tindakan terbaik ialah…",["Pilih jawapan dengan segera","Tutup game","Tunggu","Refresh"],0],
+  ["100 HP, kos mula 20 HP. Baki selepas mula?",["60","70","80","90"],2],
+  ["Jika pulih 5 HP/minit, pulih 20 HP mengambil…",["2 minit","4 minit","5 minit","10 minit"],1],
+  ["ID kemenangan patut…",["Diguna berulang","Unik dan disemak admin","Dikongsi semua pemain","Tidak direkod"],1],
+  ["Data kemenangan yang paling selamat disimpan…",["Hanya di telefon pemain","Di server/database dengan pengesahan","Dalam screenshot sahaja","Dalam mesej tanpa rekod"],1]]}
+];
+let verified=false,player="",hp=100,played=0,catIndex=0,qIndex=0,score=0,timer=20,interval=null,locked=false;
+const $=id=>document.getElementById(id);
+function renderCats(){ $("categories").innerHTML=categories.map((c,i)=>`<button class="cat" onclick="startQuiz(${i})"><span class="emoji">${c.emoji}</span><b>${c.name}</b><small>5 soalan · demo</small></button>`).join("");}
+$("verifyBtn").onclick=()=>{player=$("playerId").value.trim().toUpperCase();if(!/^PL[A-Z0-9]{3,18}$/.test(player)){verified=false;$("verifyMsg").textContent="ID demo tidak sah. Contoh format: PL48291";return;}verified=true;$("verifyMsg").textContent="✅ ID format diterima (demo sahaja — belum disemak Firebase).";$("pidStat").textContent=player;};
+function updateHp(){ $("hp").textContent=hp+" / 100";$("gameHp").textContent=hp;}
+function startQuiz(i){if(!verified){alert("Sahkan Player ID dahulu.");return;}if(hp<20){alert("HP tidak cukup. Tunggu pemulihan HP atau cuba kemudian.");return;}hp-=20;updateHp();catIndex=i;qIndex=0;score=0;played++;$("played").textContent=played;$("categoryPanel").style.display="none";$("resultPanel").style.display="none";$("gamePanel").classList.add("active");$("catTitle").textContent=categories[i].emoji+" "+categories[i].name;showQuestion();}
+function showQuestion(){locked=false;const q=categories[catIndex].qs[qIndex];$("qNum").textContent=(qIndex+1)+"/"+categories[catIndex].qs.length;$("progress").style.width=(qIndex/categories[catIndex].qs.length*100)+"%";$("question").textContent=q[0];$("answers").innerHTML=q[1].map((a,j)=>`<button class="answer" onclick="answer(${j})">${String.fromCharCode(65+j)}. ${a}</button>`).join("");$("feedback").textContent="Pilih jawapan sebelum masa tamat.";$("nextBtn").disabled=true;timer=qIndex<2?30:qIndex<4?20:15;$("timer").textContent=timer;if(interval)clearInterval(interval);interval=setInterval(()=>{timer--;$("timer").textContent=timer;if(timer<=0){clearInterval(interval);if(!locked){locked=true;$("feedback").textContent="⏰ Masa tamat!";Array.from($("answers").children).forEach(b=>b.disabled=true);$("nextBtn").disabled=false;}}},1000);}
+function answer(j){if(locked)return;locked=true;clearInterval(interval);const q=categories[catIndex].qs[qIndex],buttons=Array.from($("answers").children);buttons.forEach(b=>b.disabled=true);if(j===q[2]){score++;buttons[j].classList.add("correct");$("feedback").textContent="✅ Betul!";hp=Math.min(100,hp+5);updateHp();}else{buttons[j].classList.add("wrong");buttons[q[2]].classList.add("correct");$("feedback").textContent="❌ Kurang tepat. Jawapan: "+q[1][q[2]];} $("nextBtn").disabled=false;}
+$("nextBtn").onclick=()=>{if(qIndex<categories[catIndex].qs.length-1){qIndex++;showQuestion();}else finish();};
+function finish(){clearInterval(interval);$("gamePanel").classList.remove("active");$("resultPanel").style.display="block";$("categoryPanel").style.display="block";$("resultTitle").textContent=score===5?"🎉 Tahniah! Semua betul!":"Kuiz selesai!";$("resultText").textContent=`Skor: ${score}/5. Ini demo mini, bukan pertandingan hadiah sebenar.`;if(score===5){const win=String(Math.floor(10000000+Math.random()*89999999));$("winDetails").style.display="block";$("winPlayer").textContent=player;$("winId").textContent=win;}else $("winDetails").style.display="none";}
+$("quitBtn").onclick=()=>{clearInterval(interval);$("gamePanel").classList.remove("active");$("categoryPanel").style.display="block";};
+$("backBtn").onclick=()=>{$("resultPanel").style.display="none";$("categoryPanel").style.display="block";};
+$("claimBtn").onclick=()=>{const msg=`Saya ingin tuntut kemenangan Shah Quiz.%0APlayer ID: ${player}%0AWin ID: ${$("winId").textContent}%0ASkor: 5/5%0ASila semak rekod saya.`;window.open("https://wa.me/601167877639?text="+msg,"_blank");};
+renderCats();updateHp();
+</script>
+</body>
+</html>
